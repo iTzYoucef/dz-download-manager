@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<link rel="stylesheet" href="popup.css">
+<body>
+<header><img src="icons/icon48.png" alt=""><b>Dz Download Manager</b><em id="state"></em></header>
+<p id="problem" hidden></p>
+<section id="media"></section>
+<button id="look" class="go" data-t="look"></button>
+<hr>
+<label><input type="checkbox" id="capture"><i></i><span data-t="capture"></span></label>
+<label><input type="checkbox" id="videoButton"><i></i><span data-t="button"></span></label>
+<label id="siteRow"><input type="checkbox" id="site"><i></i><span><span data-t="skip"></span> <bdi id="host"></bdi></span></label>
+<label class="num"><span data-t="small"></span> <input type="number" id="minKB" min="0" step="100"> KB</label>
+<button id="open" data-t="open"></button>
+<script src="text.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

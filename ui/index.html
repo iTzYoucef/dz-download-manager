@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dz Download Manager</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<canvas id="water" aria-hidden="true"></canvas>
+<div id="edges" aria-hidden="true"></div>
+
+<div id="app">
+  <div class="titlebar">
+    <img src="/icon.png" alt=""><span>Dz Download Manager</span>
+    <div class="caption">
+      <button data-window="minimize" data-tip="minimize"><svg viewBox="0 0 12 12"><path d="M2 6.500h8"/></svg></button>
+      <button data-window="maximize" data-tip="maximize"><svg viewBox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1.5"/></svg></button>
+      <button data-window="close" data-tip="close" class="x"><svg viewBox="0 0 12 12"><path d="M2.5 2.500l7 7M9.5 2.500l-7 7"/></svg></button>
+    </div>
+  </div>
+  <div class="menubar" role="menubar"></div>
+  <div class="toolbar glass" role="toolbar"></div>
+  <div id="banner" class="glass" role="region" hidden>
+    <i></i><div><b data-t="def_title"></b><p id="bannerText"></p></div>
+    <div class="buttons"><button id="bannerGo" class="go" data-t="def_go"></button><button id="bannerNo" data-t="def_later"></button></div>
+  </div>
+  <div class="body">
+    <nav class="tree glass"><h2 data-t="categories"></h2><div id="tree"></div></nav>
+    <section class="table glass">
+      <div class="thead" role="row"></div>
+      <div id="rows" role="grid" aria-multiselectable="true" tabindex="0"></div>
+      <div id="empty" hidden><img src="/icon.png" alt=""><b></b><p></p></div>
+    </section>
+  </div>
+  <footer><span id="count"></span><span id="cap"></span><b id="total"></b></footer>
+</div>
+
+<div id="menu" class="sheet" role="menu" hidden></div>
+<div id="toast" role="status"></div>
+
+<dialog id="panel" class="sheet"><div class="inner" tabindex="-1" autofocus>
+  <div class="head"><i class="ficon"></i><h2 dir="auto"></h2><button class="round" data-close data-tip="close"><svg viewBox="0 0 12 12"><path d="M2.5 2.500l7 7M9.5 2.500l-7 7"/></svg></button></div>
+  <div class="tabs" data-for="panel"><button data-tab="status" data-t="d_status"></button><button data-tab="limit" data-t="d_limit"></button><button data-tab="done" data-t="d_done"></button></div>
+  <div class="page" data-page="status">
+    <p class="url" dir="ltr"></p>
+    <dl><dt data-t="d_state"></dt><dd id="p_state"></dd><dt data-t="d_size"></dt><dd id="p_size"></dd><dt data-t="d_got"></dt><dd id="p_got"></dd><dt data-t="d_rate"></dt><dd id="p_rate"></dd><dt data-t="d_left"></dt><dd id="p_left"></dd><dt id="p_resume_t"></dt><dd id="p_resume"></dd></dl>
+  </div>
+  <div class="page" data-page="limit" hidden>
+    <label class="switch"><input type="checkbox" id="l_on"><i></i><span data-t="l_use"></span></label>
+    <label class="field"><span data-t="l_max"></span><span class="unit" dir="ltr"><input type="number" id="l_kb" min="10" step="50" value="500"> KB/s</span></label>
+    <p class="hint" id="l_video" data-t="l_video"></p>
+  </div>
+  <div class="page" data-page="done" hidden>
+    <label class="switch"><input type="checkbox" data-done="open"><i></i><span data-t="a_open"></span></label>
+    <label class="switch"><input type="checkbox" data-done="exit"><i></i><span data-t="a_exit"></span></label>
+    <label class="switch"><input type="checkbox" data-done="shutdown"><i></i><span data-t="a_off"></span></label>
+    <p class="hint" data-t="a_hint"></p>
+  </div>
+  <div class="bar big" id="p_bar"><i></i></div>
+  <div class="buttons"><button id="p_more"></button><span class="gap"></span><button id="p_folder" data-t="open_folder"></button><button id="p_go" class="go"></button><button id="p_cancel"></button></div>
+  <div id="p_details">
+    <p class="hint mid" data-t="d_map"></p>
+    <div class="map" id="p_map"></div>
+    <div class="conns"><div class="ch"><span data-t="d_n"></span><span data-t="d_got"></span><span data-t="d_info"></span></div><div id="p_conns"></div></div>
+  </div>
+</div></dialog>
+
+<dialog id="add" class="sheet"><form class="inner" method="dialog">
+  <div class="head"><h2 data-t="add_title"></h2></div>
+  <label class="field"><span data-t="address"></span><input name="url" dir="ltr" placeholder="https://  magnet:?" autocomplete="off" spellcheck="false"></label>
+  <div class="buttons flat"><button type="button" class="go" id="check" data-t="check"></button><button type="button" id="checkVideo" data-t="find_video"></button></div>
+  <p class="hint" id="addNote" role="status"></p>
+  <div id="addFile" hidden>
+    <label class="field"><span data-t="name"></span><input name="name" dir="auto"></label>
+    <label class="field"><span data-t="folder"></span><span class="pick"><input name="dir" dir="ltr"><button type="button" data-pick="dir" data-t="change"></button></span></label>
+  </div>
+  <div id="addVideo" class="chips" hidden></div>
+  <div class="buttons"><span class="gap"></span><button type="button" class="go" id="addGo" data-t="start" hidden></button><button type="button" data-close data-t="cancel"></button></div>
+</form></dialog>
+
+<dialog id="confirm" class="sheet"><form class="inner" method="dialog">
+  <div class="head"><i class="ficon"></i><h2></h2></div>
+  <p class="hint" id="confirmInfo"></p>
+  <label class="field"><span data-t="name"></span><input name="name" dir="auto"></label>
+  <label class="field"><span data-t="folder"></span><span class="pick"><input name="dir" dir="ltr"><button type="button" data-pick="dir" data-t="change"></button></span></label>
+  <div id="files" hidden>
+    <p class="hint" id="filesNote" role="status"></p>
+    <div id="fileList"></div>
+  </div>
+  <div class="buttons"><button type="button" id="confirmLater" data-t="later"></button><span class="gap"></span><button type="button" class="go" id="confirmGo" data-t="start"></button><button type="button" id="confirmNo" data-t="cancel"></button></div>
+</form></dialog>
+
+<dialog id="remove" class="sheet"><form class="inner" method="dialog">
+  <div class="head"><h2></h2></div>
+  <p id="removeName" dir="auto"></p>
+  <label class="switch" id="removeFiles"><input type="checkbox" name="files"><i></i><span data-t="del_files"></span></label>
+  <div class="buttons"><span class="gap"></span><button type="button" class="bad" id="removeGo" data-t="del"></button><button type="button" data-close data-t="cancel"></button></div>
+</form></dialog>
+
+<dialog id="options" class="sheet"><form class="inner" method="dialog">
+  <div class="head"><h2 data-t="options"></h2></div>
+  <div class="tabs" data-for="options"><button type="button" data-tab="general" data-t="o_general"></button><button type="button" data-tab="speed" data-t="o_speed"></button><button type="button" data-tab="look" data-t="o_look"></button></div>
+  <div class="page" data-page="general">
+    <label class="field"><span data-t="o_folder"></span><span class="pick"><input name="dir" dir="ltr"><button type="button" data-pick="dir" data-t="change"></button></span></label>
+    <label class="switch"><input type="checkbox" name="by_category"><i></i><span data-t="o_cat"></span></label>
+    <label class="switch"><input type="checkbox" name="ask"><i></i><span data-t="o_ask"></span></label>
+    <label class="switch"><input type="checkbox" name="autostart"><i></i><span data-t="o_auto"></span></label>
+    <div class="field"><span data-t="o_default"></span><span class="pick"><span id="isDefault" data-t="def_is"></span><button type="button" id="makeDefault" data-t="def_go"></button></span></div>
+    <p class="hint" id="defaultNote" role="status"></p>
+    <p class="hint" id="tools"></p>
+  </div>
+  <div class="page" data-page="speed" hidden>
+    <label class="field"><span data-t="o_conns"></span><input type="number" name="connections" min="1" max="32"></label>
+    <label class="field"><span data-t="o_parallel"></span><input type="number" name="parallel" min="1" max="20"></label>
+    <label class="field"><span data-t="o_limit"></span><input type="number" name="limit_kb" min="0"></label>
+    <label class="field"><span data-t="o_upload"></span><input type="number" name="upload_kb" min="0"></label>
+    <p class="hint" data-t="o_limit_hint"></p>
+  </div>
+  <div class="page" data-page="look" hidden>
+    <div class="field"><span data-t="o_lang"></span><div class="tabs pickone" data-name="lang"><button type="button" data-v="en">English</button><button type="button" data-v="ar">العربية</button></div></div>
+    <div class="field"><span data-t="o_theme"></span><div class="tabs pickone" data-name="theme"><button type="button" data-v="system" data-t="t_system"></button><button type="button" data-v="light" data-t="t_light"></button><button type="button" data-v="dark" data-t="t_dark"></button></div></div>
+    <label class="switch"><input type="checkbox" name="effects"><i></i><span data-t="effects"></span></label>
+    <p class="hint" data-t="o_fx_hint"></p>
+    <p class="hint" id="aeroOff" data-t="aero_off"></p>
+  </div>
+  <div class="buttons"><span class="gap"></span><button type="button" class="go" id="optionsGo" data-t="save"></button><button type="button" data-close data-t="cancel"></button></div>
+</form></dialog>
+
+<dialog id="scheduler" class="sheet"><form class="inner" method="dialog">
+  <div class="head"><h2 data-t="sch_title"></h2></div>
+  <label class="switch"><input type="checkbox" name="sched"><i></i><span data-t="sch_on"></span></label>
+  <div class="two"><label class="field"><span data-t="sch_start"></span><input type="time" name="sched_start"></label><label class="field"><span data-t="sch_stop"></span><input type="time" name="sched_stop"></label></div>
+  <p class="hint" data-t="sch_hint"></p>
+  <div class="buttons"><span class="gap"></span><button type="button" class="go" id="schedulerGo" data-t="save"></button><button type="button" data-close data-t="cancel"></button></div>
+</form></dialog>
+
+<dialog id="browser" class="sheet"><form class="inner" method="dialog">
+  <div class="head"><h2 data-t="b_title"></h2></div>
+  <ol><li data-t="b_1"></li><li data-t="b_2"></li><li data-t="b_3"></li></ol>
+  <p class="hint" id="extDir" dir="ltr"></p>
+  <div class="buttons"><span class="gap"></span><button type="button" class="go" id="extOpen" data-t="b_open"></button><button type="button" data-close data-t="close"></button></div>
+</form></dialog>
+
+<dialog id="about" class="sheet"><form class="inner" method="dialog">
+  <img src="/icon.png" alt="" width="104"><h2>Dz Download Manager</h2>
+  <p id="version" dir="ltr"></p><p data-t="about_1"></p><p class="hint" data-t="about_2"></p>
+  <div class="buttons mid"><button type="button" class="go" data-close data-t="close"></button></div>
+</form></dialog>
+
+<dialog id="off" class="sheet"><div class="inner"><p data-t="off_title"></p><div class="buttons mid"><button class="go" id="offStop" data-t="off_stop"></button></div></div></dialog>
+
+<script src="/text.js"></script>
+<script src="/icons.js"></script>
+<script src="/glass.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

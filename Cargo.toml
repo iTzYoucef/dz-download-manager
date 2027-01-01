@@ -1,0 +1,47 @@
+[package]
+name = "dzdm"
+version = "0.3.0"
+edition = "2021"
+description = "Dz Download Manager"
+license = "MIT"
+repository = "https://github.com/iTzYoucef/dz-download-manager"
+publish = false
+
+[lib]
+name = "dzdm_core"
+
+[[bin]]
+name = "dzdm"
+path = "src/main.rs"
+
+[[bin]]
+name = "dzdm-host"
+path = "src/bin/host.rs"
+
+[profile.release]
+opt-level = 3
+strip = true
+lto = "thin"
+
+[dependencies]
+anyhow = "1.0.106"
+bytes = "1.12.2"
+dirs = "7.0.0"
+futures-util = "0.3.34"
+getrandom = "0.4.4"
+librqbit = "9.1.0"
+percent-encoding = "2.3.2"
+reqwest = { version = "0.12", features = ["stream"] }
+rfd = "0.18.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.158"
+tao = "0.38.1"
+tokio = { version = "1.55.1", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util", "process"] }
+tokio-util = "0.7.20"
+tray-icon = "0.29.0"
+windows-sys = { version = "0.101.0", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_System_SystemInformation", "Win32_Security", "Win32_Security_Cryptography", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Ioctl", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+winreg = "0.56.0"
+wry = "0.58.3"
+
+[build-dependencies]
+winresource = "0.1.34"

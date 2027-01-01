@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "Dz Download Manager",
+  "version": "0.3.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4egxpMMkksYqSt0+5EcXMIb8OK7ghuXin4FoOg0t6l9aODoeMO4/nGegY6MyCs4iihJlfBOwJIpvxN1o7aig6f3Pk0DX8sbYNkttsEXSxKyhWq4iIzRYUkgdQdCIovo2WgHPxpwIE5+wepRJlK8vOeKyWzVvNN3akRP+x6RojnIgFVIgm4HLmLKk4Rtwyp9VCVvZ7ad/HHglE20Z2BSkee06vRMBGUAAgXA++tSK5TS0oMklHCAxZ4r8cWIIwhiNa7mvcsiVCukQlqs2Bhv2/m2Ed8XwXpjHAHt6U6idZWaR2XEs8i0QUyPUvHSji8qqBBK9GpBMU+OyqPr/wbBgSwIDAQAB",
+  "description": "Sends downloads and videos from the browser to Dz Download Manager.",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "text.js",
+        "content.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "permissions": [
+    "nativeMessaging",
+    "scripting",
+    "downloads",
+    "webRequest",
+    "cookies",
+    "storage",
+    "contextMenus",
+    "notifications"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ]
+}
